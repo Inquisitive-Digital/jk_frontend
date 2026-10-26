@@ -11,6 +11,7 @@ import {
   Loader2,
   Car,
   CheckCircle2,
+  X,
 } from "lucide-react";
 import { contactAPI } from "../../Utils/api";
 import { toast } from "react-toastify";
@@ -44,7 +45,11 @@ function CountryDropdown({ value, onChange }) {
   useEffect(() => {
     const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
     document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener("touchstart", handler);
+    return () => {
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("touchstart", handler);
+    };
   }, []);
 
   return (
@@ -52,11 +57,11 @@ function CountryDropdown({ value, onChange }) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 px-3 py-3.5 border border-r-0 rounded-l-xl transition-colors min-w-[88px] cursor-pointer"
+        className="h-10 sm:h-11 flex items-center gap-1.5 px-2.5 sm:px-3 border border-r-0 rounded-l-xl transition-colors min-w-[76px] sm:min-w-[88px] cursor-pointer"
         style={{ backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.1)", color: "#fff" }}
       >
-        <span className="text-base">{selected.flag}</span>
-        <span className="text-sm font-medium">{selected.code}</span>
+        <span className="text-base leading-none">{selected.flag}</span>
+        <span className="text-xs sm:text-sm font-medium">{selected.code}</span>
         <ChevronDown size={12} className={`ml-auto transition-transform ${open ? "rotate-180" : ""}`} style={{ color: "rgba(255,255,255,0.4)" }} />
       </button>
 
@@ -96,7 +101,7 @@ function CountryDropdown({ value, onChange }) {
 /* ══════════════════════════════════════════════════════════════
    MAIN COMPONENT
    ══════════════════════════════════════════════════════════════ */
-export default function GetAQuoteForm({ vehicle, bookingData }) {
+export default function GetAQuoteForm({ vehicle, bookingData, onClose, isModal = false }) {
   const navigate = useNavigate();
   const [form, setForm] = useState({
     firstName: "",
@@ -142,12 +147,12 @@ export default function GetAQuoteForm({ vehicle, bookingData }) {
         message: form.message,
         carName: vehicle?.categoryName || "Vehicle",
         bookingData: {
-          pickup: bookingData.pickup,
-          dropoff: bookingData.dropoff,
-          pickupDate: bookingData.pickupDate,
-          pickupTime: bookingData.pickupTime,
-          serviceType: bookingData.serviceType,
-          hours: bookingData.hours,
+          pickup: bookingData?.pickup || "",
+          dropoff: bookingData?.dropoff || "",
+          pickupDate: bookingData?.pickupDate,
+          pickupTime: bookingData?.pickupTime,
+          serviceType: bookingData?.serviceType || "p2p",
+          hours: bookingData?.hours,
         }
       });
       
@@ -172,43 +177,56 @@ export default function GetAQuoteForm({ vehicle, bookingData }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
-      className="rounded-2xl overflow-hidden shadow-2xl"
-      style={{ backgroundColor: "#141414", border: "1px solid rgba(255,255,255,0.05)" }}
+      className={`rounded-2xl ${isModal ? "border-0 shadow-none" : "overflow-hidden shadow-2xl"}`}
+      style={{ backgroundColor: isModal ? "transparent" : "#141414", border: isModal ? "none" : "1px solid rgba(255,255,255,0.05)" }}
     >
       {/* ── Header ── */}
       <div
-        className="p-5"
+        className="px-4 py-3 sm:px-5 sm:py-4"
         style={{
           background: "linear-gradient(180deg, rgba(215,183,94,0.15) 0%, rgba(215,183,94,0.05) 60%, transparent 100%)",
           borderBottom: "1px solid rgba(255,255,255,0.06)",
         }}
       >
-        <div className="flex items-center gap-3">
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-            style={{ backgroundColor: "rgba(215,183,94,0.12)", border: "1px solid rgba(215,183,94,0.25)" }}
-          >
-            <Car size={18} style={{ color: "var(--color-primary)" }} />
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0"
+              style={{ backgroundColor: "rgba(215,183,94,0.12)", border: "1px solid rgba(215,183,94,0.25)" }}
+            >
+              <Car size={16} className="sm:w-[18px] sm:h-[18px]" style={{ color: "var(--color-primary)" }} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.18em] font-semibold" style={{ color: "var(--color-primary)" }}>
+                Get a Quote
+              </p>
+              <p className="text-xs sm:text-sm font-bold text-white truncate">
+                {vehicle?.categoryName || "Selected Vehicle"}
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.18em] font-semibold" style={{ color: "var(--color-primary)" }}>
-              Get a Quote
-            </p>
-            <p className="text-sm font-bold text-white truncate max-w-[180px]">
-              {vehicle?.categoryName || "Selected Vehicle"}
-            </p>
-          </div>
+
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-8 h-8 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition-colors cursor-pointer shrink-0"
+              aria-label="Close quote form"
+            >
+              <X size={16} />
+            </button>
+          )}
         </div>
 
         {/* Gold divider */}
         <div
-          className="mt-4 h-px rounded-full"
+          className="mt-3 sm:mt-4 h-px rounded-full"
           style={{ background: "linear-gradient(to right, var(--color-primary), transparent)" }}
         />
       </div>
 
       {/* ── Body ── */}
-      <div className="p-5">
+      <div className="px-4 py-3 sm:px-5 sm:py-4">
         {submitted ? (
           /* Success state */
           <motion.div
@@ -229,20 +247,20 @@ export default function GetAQuoteForm({ vehicle, bookingData }) {
             </p>
           </motion.div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+          <form onSubmit={handleSubmit} className="space-y-2.5 sm:space-y-3.5" noValidate>
 
-            {/* Name row */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium flex gap-1" style={{ color: "rgba(255,255,255,0.6)" }}>
-                  <User size={12} className="mt-px shrink-0" /> First Name <span style={{ color: "var(--color-primary)" }}>*</span>
+            {/* Name row - always 2 columns side by side for compactness */}
+            <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+              <div className="space-y-1">
+                <label className="text-[11px] sm:text-xs font-medium flex gap-1" style={{ color: "rgba(255,255,255,0.6)" }}>
+                  <User size={11} className="mt-px shrink-0" /> First Name <span style={{ color: "var(--color-primary)" }}>*</span>
                 </label>
                 <input
                   type="text"
                   value={form.firstName}
                   onChange={set("firstName")}
                   placeholder="First"
-                  className="w-full px-3 py-2.5 text-sm border rounded-xl outline-none transition-all placeholder:opacity-30 placeholder:text-white"
+                  className="w-full h-10 sm:h-11 px-3 text-base sm:text-sm border rounded-xl outline-none transition-all placeholder:opacity-30 placeholder:text-white"
                   style={{
                     backgroundColor: "rgba(255,255,255,0.05)",
                     borderColor: errors.firstName ? "#ef4444" : "rgba(255,255,255,0.1)",
@@ -251,8 +269,8 @@ export default function GetAQuoteForm({ vehicle, bookingData }) {
                 />
                 {errors.firstName && <p className="text-[10px] text-red-400">{errors.firstName}</p>}
               </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium flex gap-1" style={{ color: "rgba(255,255,255,0.6)" }}>
+              <div className="space-y-1">
+                <label className="text-[11px] sm:text-xs font-medium flex gap-1" style={{ color: "rgba(255,255,255,0.6)" }}>
                   Last Name <span style={{ color: "var(--color-primary)" }}>*</span>
                 </label>
                 <input
@@ -260,7 +278,7 @@ export default function GetAQuoteForm({ vehicle, bookingData }) {
                   value={form.lastName}
                   onChange={set("lastName")}
                   placeholder="Last"
-                  className="w-full px-3 py-2.5 text-sm border rounded-xl outline-none transition-all placeholder:opacity-30 placeholder:text-white"
+                  className="w-full h-10 sm:h-11 px-3 text-base sm:text-sm border rounded-xl outline-none transition-all placeholder:opacity-30 placeholder:text-white"
                   style={{
                     backgroundColor: "rgba(255,255,255,0.05)",
                     borderColor: errors.lastName ? "#ef4444" : "rgba(255,255,255,0.1)",
@@ -272,16 +290,16 @@ export default function GetAQuoteForm({ vehicle, bookingData }) {
             </div>
 
             {/* Email */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium flex gap-1" style={{ color: "rgba(255,255,255,0.6)" }}>
-                <Mail size={12} className="mt-px shrink-0" /> Email <span style={{ color: "var(--color-primary)" }}>*</span>
+            <div className="space-y-1">
+              <label className="text-[11px] sm:text-xs font-medium flex gap-1" style={{ color: "rgba(255,255,255,0.6)" }}>
+                <Mail size={11} className="mt-px shrink-0" /> Email <span style={{ color: "var(--color-primary)" }}>*</span>
               </label>
               <input
                 type="email"
                 value={form.email}
                 onChange={set("email")}
                 placeholder="your@email.com"
-                className="w-full px-3 py-2.5 text-sm border rounded-xl outline-none transition-all placeholder:opacity-30 placeholder:text-white"
+                className="w-full h-10 sm:h-11 px-3 text-base sm:text-sm border rounded-xl outline-none transition-all placeholder:opacity-30 placeholder:text-white"
                 style={{
                   backgroundColor: "rgba(255,255,255,0.05)",
                   borderColor: errors.email ? "#ef4444" : "rgba(255,255,255,0.1)",
@@ -292,9 +310,9 @@ export default function GetAQuoteForm({ vehicle, bookingData }) {
             </div>
 
             {/* Phone */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium flex gap-1" style={{ color: "rgba(255,255,255,0.6)" }}>
-                <Phone size={12} className="mt-px shrink-0" /> Phone <span style={{ color: "var(--color-primary)" }}>*</span>
+            <div className="space-y-1">
+              <label className="text-[11px] sm:text-xs font-medium flex gap-1" style={{ color: "rgba(255,255,255,0.6)" }}>
+                <Phone size={11} className="mt-px shrink-0" /> Phone <span style={{ color: "var(--color-primary)" }}>*</span>
               </label>
               <div className="flex">
                 <CountryDropdown value={form.countryCode} onChange={(v) => setForm((f) => ({ ...f, countryCode: v }))} />
@@ -303,7 +321,7 @@ export default function GetAQuoteForm({ vehicle, bookingData }) {
                   value={form.phone}
                   onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value.replace(/\D/g, "") }))}
                   placeholder="Phone number"
-                  className="flex-1 px-3 py-2.5 text-sm border rounded-r-xl outline-none transition-all placeholder:opacity-30 placeholder:text-white"
+                  className="flex-1 min-w-0 h-10 sm:h-11 px-3 text-base sm:text-sm border rounded-r-xl outline-none transition-all placeholder:opacity-30 placeholder:text-white"
                   style={{
                     backgroundColor: "rgba(255,255,255,0.05)",
                     borderColor: errors.phone ? "#ef4444" : "rgba(255,255,255,0.1)",
@@ -315,16 +333,16 @@ export default function GetAQuoteForm({ vehicle, bookingData }) {
             </div>
 
             {/* Message */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium flex gap-1" style={{ color: "rgba(255,255,255,0.6)" }}>
-                <MessageSquare size={12} className="mt-px shrink-0" /> Additional Requirements
+            <div className="space-y-1">
+              <label className="text-[11px] sm:text-xs font-medium flex gap-1" style={{ color: "rgba(255,255,255,0.6)" }}>
+                <MessageSquare size={11} className="mt-px shrink-0" /> Additional Requirements
               </label>
               <textarea
-                rows={3}
+                rows={2}
                 value={form.message}
                 onChange={set("message")}
-                placeholder="Journey details, dates, number of passengers..."
-                className="w-full px-3 py-2.5 text-sm border rounded-xl outline-none resize-none transition-all placeholder:opacity-30 placeholder:text-white"
+                placeholder="Journey details, dates, passengers..."
+                className="w-full px-3 py-2 text-base sm:text-sm border rounded-xl outline-none resize-none transition-all placeholder:opacity-30 placeholder:text-white"
                 style={{
                   backgroundColor: "rgba(255,255,255,0.05)",
                   borderColor: "rgba(255,255,255,0.1)",
@@ -337,7 +355,7 @@ export default function GetAQuoteForm({ vehicle, bookingData }) {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all"
+              className="w-full h-11 sm:h-12 rounded-xl font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all mt-1"
               style={{
                 backgroundColor: submitting ? "rgba(215,183,94,0.4)" : "var(--color-primary)",
                 color: "var(--color-dark)",

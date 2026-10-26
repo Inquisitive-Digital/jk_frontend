@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Users, Briefcase, ChevronDown, ChevronUp, Check } from "lucide-react";
 import { getImageUrl } from "../../../Utils/api";
 
-const VehicleCard = ({ vehicle, isSelected, onSelect, isDisabled }) => {
+const VehicleCard = ({ vehicle, isSelected, onSelect, isDisabled, onQuoteClick }) => {
   const [showBreakdown, setShowBreakdown] = useState(false);
   const pricing = vehicle.pricing;
 
@@ -16,7 +16,14 @@ const VehicleCard = ({ vehicle, isSelected, onSelect, isDisabled }) => {
   return (
     <motion.div
       layout
-      onClick={() => !isDisabled && onSelect(vehicle)}
+      onClick={() => {
+        if (!isDisabled) {
+          onSelect(vehicle);
+          if (vehicle.enableGetAQuote && onQuoteClick) {
+            onQuoteClick(vehicle);
+          }
+        }
+      }}
       className={`relative mb-3 w-full transition-all duration-300 overflow-hidden border ${isDisabled ? "opacity-30 grayscale pointer-events-none" : "cursor-pointer"
         }`}
       style={{
@@ -56,9 +63,13 @@ const VehicleCard = ({ vehicle, isSelected, onSelect, isDisabled }) => {
         {vehicle.enableGetAQuote ? (
           /* Get A Quote mode — standalone full-width button, no chevron */
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onSelect(vehicle);
+              if (onQuoteClick) {
+                onQuoteClick(vehicle);
+              }
             }}
             className="px-4 py-2 rounded-xl text-xs font-bold transition-all border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-black cursor-pointer"
           >

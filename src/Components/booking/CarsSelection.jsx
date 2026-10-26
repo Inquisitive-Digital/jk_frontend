@@ -10,6 +10,7 @@ import { vehicleAPI } from "../../Utils/api";
 import FilterBar from "./car-selection/FilterBar";
 import VehicleCard from "./car-selection/VehicleCard";
 import StepNavBar from "./StepNavBar";
+import GetAQuoteForm from "./GetAQuoteForm";
 
 
 /* ═══════════════════════════════════════════════════════════════
@@ -19,6 +20,7 @@ function CarsSelection({ data, updateData, onNext, onBack }) {
   const [selectedVehicle, setSelectedVehicle] = useState(null);
   const [passengerFilter, setPassengerFilter] = useState(1);
   const [luggageFilter, setLuggageFilter] = useState(1);
+  const [showQuoteModal, setShowQuoteModal] = useState(false);
 
   // Sync selected vehicle with data when navigating back
   useEffect(() => {
@@ -26,6 +28,29 @@ function CarsSelection({ data, updateData, onNext, onBack }) {
       setSelectedVehicle(data.selectedVehicle);
     }
   }, [data.selectedVehicle]);
+
+  // Lock body scroll when mobile quote modal is open
+  useEffect(() => {
+    if (showQuoteModal) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [showQuoteModal]);
+
+  // Close modal on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && showQuoteModal) {
+        setShowQuoteModal(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showQuoteModal]);
 
   // Prepare search data for API
   const searchData = useMemo(() => {
@@ -102,6 +127,12 @@ function CarsSelection({ data, updateData, onNext, onBack }) {
   const handleSelectVehicle = (vehicle) => {
     setSelectedVehicle(vehicle);
     updateData("selectedVehicle", vehicle);
+  };
+
+  const handleQuoteClick = (vehicle) => {
+    setSelectedVehicle(vehicle);
+    updateData("selectedVehicle", vehicle);
+    setShowQuoteModal(true);
   };
 
   const handleContinue = () => {
@@ -226,6 +257,7 @@ function CarsSelection({ data, updateData, onNext, onBack }) {
                 vehicle={vehicle}
                 isSelected={selectedVehicle?._id === vehicle._id}
                 onSelect={handleSelectVehicle}
+                onQuoteClick={handleQuoteClick}
                 isDisabled={vehicle.isDisabled}
               />
             ))}
@@ -237,12 +269,62 @@ function CarsSelection({ data, updateData, onNext, onBack }) {
       <div className="lg:hidden">
         <StepNavBar
           onBack={onBack}
-          onContinue={handleContinue}
+          onContinue={
+            selectedVehicle?.enableGetAQuote
+              ? () => setShowQuoteModal(true)
+              : handleContinue
+          }
           backLabel="BACK"
-          continueLabel="CONTINUE TO BOOKING"
-          disabled={!selectedVehicle || selectedVehicle.enableGetAQuote}
+          continueLabel={
+            selectedVehicle?.enableGetAQuote
+              ? "GET A QUOTE"
+              : "CONTINUE TO BOOKING"
+          }
+          disabled={!selectedVehicle}
         />
       </div>
+
+      {/* Mobile Quote Modal / Bottom Sheet */}
+      <AnimatePresence>
+        {showQuoteModal && selectedVehicle?.enableGetAQuote && (
+          <div className="fixed inset-0 z-[100] lg:hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setShowQuoteModal(false)}
+              className="fixed inset-0 bg-black/80 backdrop-blur-sm"
+            />
+
+            {/* Modal Sheet Content */}
+            <motion.div
+              initial={{ y: "100%", opacity: 0.5 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: "100%", opacity: 0 }}
+              transition={{ type: "spring", damping: 30, stiffness: 320 }}
+              className="relative w-full max-w-lg max-h-[88dvh] sm:max-h-[85vh] overflow-y-auto z-10 rounded-t-3xl sm:rounded-2xl border border-b-0 sm:border-b border-white/10 shadow-2xl bg-[#141414]"
+              style={{
+                overscrollBehavior: "contain",
+                paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))",
+              }}
+            >
+              {/* Drag handle for mobile */}
+              <div className="pt-2.5 pb-1 flex justify-center sm:hidden">
+                <div className="w-10 h-1 rounded-full bg-white/25" />
+              </div>
+
+              <GetAQuoteForm
+                vehicle={selectedVehicle}
+                bookingData={data}
+                onClose={() => setShowQuoteModal(false)}
+                isModal={true}
+              />
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
