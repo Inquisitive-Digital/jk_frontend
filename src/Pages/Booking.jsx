@@ -124,7 +124,7 @@ function Booking() {
       serviceType: bookingData.serviceType,
       journeyInfo: {
         ...bookingData.journeyInfo,
-        hours: isHourly ? (bookingData.hours || 2) : undefined,
+        hours: isHourly ? (bookingData.hours || 3) : undefined,
       },
       vehicleId: bookingData.selectedVehicle?._id,
       vehicleDetails: {

@@ -16,6 +16,9 @@ import {
     Check,
     Edit3,
     Loader2,
+    Info,
+    AlertCircle,
+    Timer,
 } from "lucide-react";
 import { getImageUrl } from "../../Utils/api";
 
@@ -69,11 +72,17 @@ function BookingSummary({ data, onEdit, onProceed, isLoading = false }) {
 
     const pricing = selectedVehicle?.pricing;
 
+    // ── Hourly km allowance ──────────────────────────────────────────
+    const KM_PER_HOUR = 20;
+    const MIN_HOURS = 3;
+    const bookingHours = isHourly ? (hours || journeyInfo?.hours || MIN_HOURS) : 0;
+    const includedKm = isHourly ? Math.round(bookingHours * KM_PER_HOUR) : 0;
+
     // Calculate child seat charge
     const numberOfChildren = passengerDetails?.numberOfChildren || 0;
     const childSeatPrice = pricing?.additionalCharges?.childSeatPrice || 0;
     const childSeatCharge = numberOfChildren * childSeatPrice;
-    
+
     const displayTotal = (pricing?.totalPrice || 0) + childSeatCharge;
 
     // Format date
@@ -121,6 +130,49 @@ function BookingSummary({ data, onEdit, onProceed, isLoading = false }) {
                     <p className="text-sm mt-0.5" style={{ color: 'rgba(255,255,255,0.4)' }}>Please confirm your details before proceeding to payment</p>
                 </motion.div>
 
+                {/* ── Hourly Booking Notice Banner ── */}
+                {isHourly && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="mb-4 rounded-xl overflow-hidden"
+                        style={{ border: '1px solid rgba(215,183,94,0.35)', background: 'linear-gradient(135deg, rgba(215,183,94,0.12), rgba(215,183,94,0.04))' }}
+                    >
+                        {/* Badge row */}
+                        <div className="flex items-center gap-3 px-4 py-2.5" style={{ borderBottom: '1px solid rgba(215,183,94,0.18)', backgroundColor: 'rgba(215,183,94,0.1)' }}>
+                            <Timer size={16} style={{ color: 'var(--color-primary)' }} className="shrink-0" />
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                                <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--color-primary)' }}>
+                                    Hourly Booking Summary
+                                </span>
+                                <span className="text-[10px] font-semibold" style={{ color: 'rgba(215,183,94,0.75)' }}>
+                                    ⏱ 1 Hour = 20 km (Min. 3h)
+                                </span>
+                                <span className="text-[10px] px-2 py-0.5 rounded font-bold" style={{ backgroundColor: 'rgba(215,183,94,0.2)', color: 'var(--color-primary)' }}>
+                                    Included: {includedKm} km
+                                </span>
+                            </div>
+                        </div>
+                        {/* Notice lines */}
+                        <div className="px-4 py-3 space-y-1.5 text-[11px]" style={{ color: 'rgba(255,255,255,0.65)' }}>
+                            <p>
+                                <span style={{ color: 'var(--color-primary)' }}>*</span>{" "}
+                                Charges include a distance allowance of 20 km per hour (minimum 3 hours). Your{" "}
+                                <strong style={{ color: 'rgba(255,255,255,0.9)' }}>{bookingHours}-hour</strong> booking includes up to{" "}
+                                <strong style={{ color: 'rgba(255,255,255,0.9)' }}>{includedKm} km</strong> of travel.
+                            </p>
+                            <p>
+                                <span style={{ color: 'var(--color-primary)' }}>*</span>{" "}
+                                Extra distance beyond <strong style={{ color: 'rgba(255,255,255,0.9)' }}>{includedKm} km</strong> will be charged separately.
+                            </p>
+                            <p className="pt-1" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.45)', fontSize: '10px' }}>
+                                <span style={{ color: 'rgba(215,183,94,0.7)' }}>* Disclaimer:</span>{" "}
+                                Any additional distance exceeding the included {includedKm} km allowance or extra duration beyond the scheduled {bookingHours} hours will be subject to standard excess mileage and hourly overtime rates.
+                            </p>
+                        </div>
+                    </motion.div>
+                )}
+
                 {/* Summary Cards */}
                 <div className="space-y-3">
                     {/* Journey Details */}
@@ -151,7 +203,9 @@ function BookingSummary({ data, onEdit, onProceed, isLoading = false }) {
                                     {isHourly && (
                                         <div>
                                             <p className="text-[10px] uppercase tracking-wide" style={{ color: 'rgba(255,255,255,0.5)' }}>Duration</p>
-                                            <p className="font-medium text-sm" style={{ color: 'var(--color-primary)' }}>{hours || journeyInfo?.hours || 2} Hours Booking</p>
+                                            <p className="font-medium text-sm" style={{ color: 'var(--color-primary)' }}>
+                                                {bookingHours}h Booking &nbsp;•&nbsp; {includedKm} km included
+                                            </p>
                                         </div>
                                     )}
                                 </div>
@@ -173,9 +227,12 @@ function BookingSummary({ data, onEdit, onProceed, isLoading = false }) {
                                     {isHourly ? (
                                         <>
                                             <Clock size={14} className="mx-auto mb-0.5" style={{ color: 'var(--color-primary)' }} />
-                                            <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.5)' }}>Hours</p>
+                                            <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.5)' }}>Duration</p>
                                             <p className="font-semibold text-xs" style={{ color: 'var(--color-primary)' }}>
-                                                {hours || journeyInfo?.hours || 2}h
+                                                {bookingHours}h
+                                            </p>
+                                            <p className="text-[9px] mt-0.5" style={{ color: 'rgba(215,183,94,0.65)' }}>
+                                                {includedKm} km incl.
                                             </p>
                                         </>
                                     ) : (
@@ -331,6 +388,16 @@ function BookingSummary({ data, onEdit, onProceed, isLoading = false }) {
                                 <span className="text-base font-bold">Total</span>
                                 <span className="text-2xl font-bold" style={{ color: 'var(--color-primary)' }}>£{(pricing?.totalPrice || 0) + childSeatCharge}</span>
                             </div>
+                            {/* Hourly distance note in price breakdown */}
+                            {isHourly && (
+                                <div
+                                    className="mt-2 px-3 py-2 rounded-lg text-[10px] leading-relaxed"
+                                    style={{ backgroundColor: 'rgba(215,183,94,0.07)', border: '1px solid rgba(215,183,94,0.15)', color: 'rgba(255,255,255,0.5)' }}
+                                >
+                                    <span style={{ color: 'var(--color-primary)' }}>⏱</span> Includes{" "}
+                                    <strong style={{ color: 'rgba(255,255,255,0.8)' }}>{includedKm} km</strong> distance allowance ({bookingHours}h × 20 km/h). Extra distance billed separately.
+                                </div>
+                            )}
                         </div>
                     </motion.div>
                 </div>

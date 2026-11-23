@@ -518,20 +518,21 @@ const CustomDatePicker = ({ value, onChange, onClose }) => {
   );
 };
 
-// Duration options: 3 hours to 24h in 30-min steps
+// Duration options: 3 hours to 24h in 30-min steps (1 hour = 20 km)
+const KM_PER_HOUR = 20;
 const DURATION_OPTIONS = [];
 for (let mins = 180; mins <= 1440; mins += 30) {
   const h = Math.floor(mins / 60);
   const m = mins % 60;
+  const totalHours = mins / 60;
+  const includedKm = Math.round(totalHours * KM_PER_HOUR);
   let label;
-  if (h === 0) {
-    label = `${m} Min`;
-  } else if (m === 0) {
-    label = `${h} Hour${h > 1 ? 's' : ''}`;
+  if (m === 0) {
+    label = `${h} Hour${h > 1 ? 's' : ''} (${includedKm} km)`;
   } else {
-    label = `${h} Hr ${m} Min`;
+    label = `${h} Hr ${m} Min (${includedKm} km)`;
   }
-  DURATION_OPTIONS.push({ value: mins / 60, label });
+  DURATION_OPTIONS.push({ value: totalHours, label });
 }
 
 // --- SIMPLE DURATION DROPDOWN ---
@@ -907,12 +908,20 @@ function Locations({ data, updateData, onNext, isOnHome = false }) {
                   <Flag className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-primary)]/60 group-focus-within:text-[var(--color-primary)]" size={16} />
                 </div>
               ) : (
-                <div className="relative">
-                  <Timer size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-primary)] pointer-events-none z-10" />
-                  <DurationDropdown
-                    value={data.hours !== undefined ? data.hours : 0.5}
-                    onChange={(v) => updateData("hours", v)}
-                  />
+                <div className="space-y-1.5">
+                  <div className="relative">
+                    <Timer size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-primary)] pointer-events-none z-10" />
+                    <DurationDropdown
+                      value={data.hours !== undefined ? data.hours : 3}
+                      onChange={(v) => updateData("hours", v)}
+                    />
+                  </div>
+                  <p className="text-[11px] ml-1" style={{ color: 'var(--color-primary)' }}>
+                    * 1 Hour = 20 km (Min. 3 Hours • {data.hours || 3} Hours = {Math.round((data.hours || 3) * 20)} km included)
+                  </p>
+                  <p className="text-[11px] ml-1" style={{ color: 'rgba(255,255,255,0.4)' }}>
+                    * Extra distance exceeding included km will be charged separately
+                  </p>
                 </div>
               )}
               {errors.dropoff && serviceType === "oneway" && (

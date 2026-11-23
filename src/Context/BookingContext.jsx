@@ -30,7 +30,7 @@ const defaultBookingData = {
   pickupDate: defaultDateTime.date,
   pickupTime: defaultDateTime.time,
   serviceType: "oneway",
-  hours: 2,
+  hours: 3,
   selectedVehicle: null,
   journeyInfo: null,
   passengerDetails: null,

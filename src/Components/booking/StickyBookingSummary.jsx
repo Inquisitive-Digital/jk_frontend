@@ -61,6 +61,7 @@ function StickyBookingSummary({
 
   const isHourly = serviceType === "hourly";
   const isPtp = serviceType === "ptp";
+  const hourlyKm = isHourly && hours ? Math.round(hours * 20) : null;
 
   return (
     <div
@@ -170,10 +171,27 @@ function StickyBookingSummary({
               </span>
             </div>
             <p className="text-sm text-white font-medium pl-5">
-              {isHourly ? (hours ? `${hours}h` : "—") : (distance || "—")}
+              {isHourly
+                ? hours
+                  ? `${hours}h (${hourlyKm} km incl.)`
+                  : "—"
+                : (distance || "—")}
             </p>
           </div>
         </div>
+
+        {/* Hourly km info pill */}
+        {isHourly && hours && (
+          <div
+            className="flex items-center gap-2 px-3 py-2 rounded-lg text-[10px]"
+            style={{ backgroundColor: 'rgba(215,183,94,0.08)', border: '1px solid rgba(215,183,94,0.2)', color: 'rgba(215,183,94,0.9)' }}
+          >
+            <Route size={12} style={{ color: 'var(--color-primary)', flexShrink: 0 }} />
+            <span>
+              <strong>{hours}h booking</strong> — {hourlyKm} km distance included (1h = 20 km · Min. 3h). Extra km billed separately.
+            </span>
+          </div>
+        )}
 
         {/* Vehicle Selection */}
         <div className="bg-white/3 rounded-xl p-3 border border-white/5">

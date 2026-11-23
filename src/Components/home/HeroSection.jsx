@@ -185,7 +185,7 @@ function HeroSection() {
                     </div>
 
                     {/* RIGHT: Booking Form - Desktop only */}
-                    <div className="hidden lg:block relative z-[50]">
+                    <div className="hidden lg:block relative z-[50] mt-12">
                         {isLoaded ? (
                             <Locations
                                 data={bookingData}
