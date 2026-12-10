@@ -34,7 +34,9 @@ const TEST_MODE_ORIGINS = [
   "https://127.0.0.1",
   "http://localhost:5000",
   "https://jk-frontend-nine.vercel.app",
-  "https://jk-backend-aj.vercel.app"
+  "https://jk-backend-aj.vercel.app",
+  "https://dev.jkexecutivechauffeurs.com",
+  "https://www.dev.jkexecutivechauffeurs.com"
 ];
 
 // Check if current origin should use test mode
@@ -77,7 +79,7 @@ const TestModeBanner = () => (
 );
 
 // Payment Form Component (inside Elements provider)
-const PaymentForm = ({ onSuccess, onError, amount }) => {
+const PaymentForm = ({ onSuccess, onError, amount, onBeforeConfirm, onConfirmSettled }) => {
   const stripe = useStripe();
   const elements = useElements();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -91,6 +93,11 @@ const PaymentForm = ({ onSuccess, onError, amount }) => {
     setIsProcessing(true);
     setErrorMessage(null);
 
+    // Mark a possible redirect in flight — Stripe redirects the whole page for
+    // wallet methods (Revolut Pay etc.). While that unload happens, the
+    // payment_page_abandoned handler must NOT fire.
+    onBeforeConfirm?.();
+
     try {
       const { error, paymentIntent } = await stripe.confirmPayment({
         elements,
@@ -100,6 +107,9 @@ const PaymentForm = ({ onSuccess, onError, amount }) => {
         redirect: "if_required",
       });
 
+      // Reached only when NO redirect happened (in-page confirmation)
+      onConfirmSettled?.();
+
       if (error) {
         setErrorMessage(error.message);
         onError(error); // triggers payment_failure tracking in Booking.jsx
@@ -107,6 +117,7 @@ const PaymentForm = ({ onSuccess, onError, amount }) => {
         onSuccess(paymentIntent);
       }
     } catch (err) {
+      onConfirmSettled?.();
       setErrorMessage("An unexpected error occurred.");
       onError(err);
     } finally {
@@ -249,6 +260,7 @@ function Payment({ data, clientSecret, onBack, onPaymentSuccess, onPaymentFailur
   const [paymentStatus, setPaymentStatus] = useState("pending");
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const paymentCompletedRef = useRef(false); // prevents firing abandon event after success
+  const redirectInFlightRef = useRef(false); // true while Stripe may redirect to a wallet (Revolut)
 
   const showTestModeBanner = isTestMode ?? isTestModeOrigin();
 
@@ -257,7 +269,9 @@ function Payment({ data, clientSecret, onBack, onPaymentSuccess, onPaymentFailur
     if (!clientSecret) return;
 
     const handleAbandon = () => {
-      if (!paymentCompletedRef.current) {
+      // Skip when a wallet redirect is in flight — that unload is intentional,
+      // not an abandonment (Revolut Pay, 3DS, etc.)
+      if (!paymentCompletedRef.current && !redirectInFlightRef.current) {
         onPaymentFailure?.("payment_page_abandoned", { reason: "user_closed_or_hid_page" });
       }
     };
@@ -576,6 +590,8 @@ function Payment({ data, clientSecret, onBack, onPaymentSuccess, onPaymentFailur
                       onSuccess={handleSuccess}
                       onError={handleError}
                       amount={totalAmount}
+                      onBeforeConfirm={() => { redirectInFlightRef.current = true; }}
+                      onConfirmSettled={() => { redirectInFlightRef.current = false; }}
                     />
                   </Elements>
                 ) : (

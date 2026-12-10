@@ -277,6 +277,29 @@ function Booking() {
       });
 
       if (response.success) {
+        // ── Stash essentials for redirect-based payment methods (Revolut Pay etc.)
+        // The redirect does a full page reload — React state is lost, so the
+        // /booking/success return page needs this to fire the purchase event
+        // and mark the booking paid.
+        const pendingPricing = mergedBookingData.selectedVehicle?.pricing;
+        const pendingChildren = mergedBookingData.passengerDetails?.numberOfChildren || 0;
+        const childSeatCharge =
+          pendingChildren * (pendingPricing?.additionalCharges?.childSeatPrice || 0);
+        try {
+          sessionStorage.setItem(
+            "jk_pending_payment",
+            JSON.stringify({
+              bookingId: savedBookingId,
+              paymentIntentId: response.paymentIntentId,
+              amount: (pendingPricing?.totalPrice || 0) + childSeatCharge,
+              vehicle: mergedBookingData.selectedVehicle?.categoryName,
+              serviceType: mergedBookingData.serviceType,
+            })
+          );
+        } catch (e) {
+          console.warn("Could not stash pending payment info:", e);
+        }
+
         setClientSecret(response.clientSecret);
         setIsTestMode(response.isTestMode || false);
         setCurrentStep(4);
@@ -293,6 +316,15 @@ function Booking() {
   const handlePaymentSuccess = async (paymentIntent) => {
     // 🔥 TRACK: Purchase — Stripe confirmed payment succeeded
     Analytics.trackPurchase(paymentIntent, bookingData);
+
+    // In-page (card) success: consume the stash meant for the redirect path
+    // and mark this intent as conversion-fired so it can never double-fire
+    try { sessionStorage.removeItem("jk_pending_payment"); } catch {}
+    try {
+      if (paymentIntent?.id) {
+        localStorage.setItem(`jk_purchase_fired_${paymentIntent.id}`, "1");
+      }
+    } catch {}
 
     try {
       const bookingId = bookingData.savedBookingId;

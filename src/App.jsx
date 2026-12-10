@@ -66,7 +66,7 @@ function TawkIntegration() {
   // Show / hide the widget based on the current route
   useEffect(() => {
     const isAdminRoute = location.pathname.startsWith('/admin') || location.pathname.startsWith('/login-admin');
-    const isBookingRoute = location.pathname === '/booking';
+    const isBookingRoute = location.pathname.startsWith('/booking');
     const shouldHide = isAdminRoute || isBookingRoute;
 
     const applyVisibility = () => {
@@ -113,6 +113,7 @@ function CanonicalUpdater() {
 // Public Pages
 const Home = lazy(() => import("./Pages/Home"));
 const Booking = lazy(() => import("./Pages/Booking"));
+const PaymentSuccess = lazy(() => import("./Pages/PaymentSuccess"));
 const Services = lazy(() => import("./Pages/Services"));
 const ServiceWrapper = lazy(() => import("./Pages/ServiceWrapper"));
 const Fleet = lazy(() => import("./Pages/Fleet"));
@@ -190,6 +191,7 @@ function App() {
                 {/* Public Routes with Layout */}
                 <Route path="/" element={<Layout isHeroPage={true}><Home /></Layout>} />
                 <Route path="/booking" element={<Layout isHeroPage={false} showContactForm={false} showWhatsApp={false} showScrollToTop={false}><Booking /></Layout>} />
+                <Route path="/booking/success" element={<Layout isHeroPage={false} showContactForm={false} showWhatsApp={false} showScrollToTop={false}><PaymentSuccess /></Layout>} />
                 <Route path="/services" element={<Layout isHeroPage={false}><Services /></Layout>} />
                 <Route path="/services/:slug" element={<Layout isHeroPage={false}><ServiceWrapper /></Layout>} />
                 <Route path="/fleet" element={<Layout isHeroPage={false}><Fleet /></Layout>} />

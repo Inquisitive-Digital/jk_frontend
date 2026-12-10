@@ -3,13 +3,180 @@ import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Loader2, CheckCircle2 } from 'lucide-react';
 import { serviceAPI, getImageUrl } from '../Utils/api';
 import Analytics from '../Utils/analytics';
 import InlineFAQSection from '../Components/home/InlineFAQSection';
+import FleetSection from '../Components/home/FleetSection';
 import JsonLd from '../seo/JsonLd';
 import { organizationSchema, faqSchema, breadcrumbSchema, serviceSchema } from '../seo/schema';
 const BASE_URL = 'https://jkexecutivechauffeurs.com';
+
+// ── Airport hero trust-bar items ─────────────────────────────────────────────
+const AIRPORT_TRUST_ITEMS = [
+    { label: 'TfL Licence No.', value: '010468' },
+    { label: '24/7 service', value: null },
+    { label: 'Flight monitoring', value: null },
+    { label: 'Fixed prices', value: null },
+];
+
+// ── Airport service highlight bullets (image 2 reference) ────────────────────
+const AIRPORT_HIGHLIGHTS = [
+    'First class chauffeur',
+    'Free 60 mins airport parking',
+    'Free 60 mins waiting time for airport pickups, 15 mins for all others',
+    'Includes meet & greet',
+    'Free cancellation',
+];
+
+// ── AirportHero ───────────────────────────────────────────────────────────────
+// Hero with background image, title, two CTAs.
+// Combined bar below: trust items + highlight items all in one horizontal strip.
+function AirportServiceHero({ service }) {
+    const containerVariants = {
+        hidden: {},
+        show: { transition: { staggerChildren: 0.12 } },
+    };
+    const itemVariants = {
+        hidden: { opacity: 0, y: 24 },
+        show:   { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
+    };
+
+    // All items in the single bottom bar: trust first, then highlights
+    const allBarItems = [
+        ...AIRPORT_TRUST_ITEMS.map(t => t.value ? `${t.label} ${t.value}` : t.label),
+        ...AIRPORT_HIGHLIGHTS,
+    ];
+
+    return (
+        <section
+            className="relative w-full"
+            style={{ backgroundColor: '#0f0f0f', minHeight: '600px', isolation: 'isolate' }}
+        >
+            {/* ── Background image — full width, vertically centered ── */}
+            {service.image?.url && (
+                <img
+                    src={getImageUrl(service.image?.url)}
+                    alt=""
+                    aria-hidden="true"
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        objectPosition: 'center center',
+                        zIndex: 0,
+                    }}
+                />
+            )}
+
+            {/* Dark gradient overlay so text stays readable */}
+            <div
+                className="absolute inset-0"
+                style={{
+                    zIndex: 1,
+                    background: 'linear-gradient(180deg, rgba(10,10,10,0.50) 0%, rgba(18,18,18,0.70) 100%)',
+                }}
+            />
+
+            {/* Radial gold glow on top of the overlay */}
+            <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                    zIndex: 2,
+                    background: 'radial-gradient(ellipse 70% 55% at 50% 0%, rgba(215,183,94,0.13) 0%, transparent 70%)',
+                }}
+            />
+
+            {/* ── Hero content ── */}
+            <motion.div
+                variants={containerVariants}
+                initial="hidden"
+                animate="show"
+                className="relative max-w-5xl mx-auto px-5 md:px-10 pt-36 md:pt-48 pb-20 md:pb-28 text-center"
+                style={{ zIndex: 10 }}
+            >
+                {/* Eyebrow */}
+                <motion.p
+                    variants={itemVariants}
+                    className="text-xs md:text-sm uppercase tracking-[0.32em] font-semibold mb-5"
+                    style={{ color: 'var(--color-primary)' }}
+                >
+                    {service.category || 'Airport Travel'}
+                </motion.p>
+
+                {/* H1 */}
+                <motion.h1
+                    variants={itemVariants}
+                    className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-[1.07] tracking-tight mb-10"
+                >
+                    {service.title}
+                </motion.h1>
+
+                {/* CTA row */}
+                <motion.div
+                    variants={itemVariants}
+                    className="flex flex-col sm:flex-row items-center justify-center gap-4"
+                >
+                    <Link
+                        to="/booking"
+                        onClick={() => Analytics.trackBookingClick('airport_hero_book_transfer', { service_title: service.title })}
+                        className="inline-flex items-center justify-center px-8 py-4 font-bold text-sm uppercase tracking-[0.14em] rounded-sm transition-all duration-300"
+                        style={{ backgroundColor: 'var(--color-primary)', color: '#111' }}
+                        onMouseEnter={e => { e.currentTarget.style.backgroundColor = 'var(--color-primary-hover)'; e.currentTarget.style.boxShadow = '0 6px 28px rgba(215,183,94,0.38)'; }}
+                        onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'var(--color-primary)'; e.currentTarget.style.boxShadow = 'none'; }}
+                    >
+                        Book Your Transfer
+                    </Link>
+                    <Link
+                        to="/booking"
+                        onClick={() => Analytics.trackGetPrice({ source: 'airport_hero_get_quote', service_title: service.title })}
+                        className="inline-flex items-center justify-center px-8 py-4 font-bold text-sm uppercase tracking-[0.14em] rounded-sm transition-all duration-300"
+                        style={{ border: '2px solid var(--color-primary)', color: 'var(--color-primary)', backgroundColor: 'transparent' }}
+                        onMouseEnter={e => { e.currentTarget.style.backgroundColor = 'rgba(215,183,94,0.1)'; }}
+                        onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; }}
+                    >
+                        Get a Quote
+                    </Link>
+                </motion.div>
+            </motion.div>
+
+            {/* ── Single combined bar ── */}
+            <div
+                className="border-t w-full"
+                style={{ 
+                    zIndex: 10,
+                    position: 'relative',
+                    borderColor: 'rgba(255,255,255,0.1)', 
+                    backgroundColor: 'rgba(0,0,0,0.3)',
+                    paddingTop: '1.5rem',
+                    paddingBottom: '1.5rem',
+                }}
+            >
+                <div className="max-w-6xl mx-auto px-5 md:px-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+                    {allBarItems.map((item, i) => (
+                        <React.Fragment key={i}>
+                            <span className="text-sm whitespace-nowrap" style={{ color: 'rgba(255,255,255,0.7)' }}>
+                                {/* Bold label for trust items (first 4) */}
+                                {i < AIRPORT_TRUST_ITEMS.length && i === 0 ? (
+                                    <>
+                                        <span className="font-bold text-white">TfL Licence No.</span>
+                                        {' '}010468
+                                    </>
+                                ) : item}
+                            </span>
+                            {i < allBarItems.length - 1 && (
+                                <span className="hidden sm:inline select-none" style={{ color: 'rgba(255,255,255,0.18)', fontSize: '1.1rem' }}>|</span>
+                            )}
+                        </React.Fragment>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+}
 
 function ServiceWrapper() {
     const { slug } = useParams();
@@ -121,39 +288,40 @@ function ServiceWrapper() {
                 <title>{service.meta_title || service.title}</title>
                 <meta name="description" content={service.meta_description || service.description} />
             </Helmet>
-            {/* Page Header — Refined Title Section matching BlogWrapper */}
-            <header
-                className="pt-36 md:pt-40 pb-8 w-full text-center relative overflow-hidden"
-                style={{
-                    background: 'radial-gradient(circle at 50% 0%, rgba(215, 183, 94, 0.15) 0%, rgba(215, 183, 94, 0.05) 45%, transparent 100%)'
-                }}
-            >
-                <div className="max-w-6xl mx-auto px-4 md:px-8">
-                    {/* Category Label */}
-                    <motion.span
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5 }}
-                        className="text-xs uppercase tracking-[0.3em] mb-4 md:mb-6 block font-medium"
-                        style={{ color: 'var(--color-primary)' }}
-                    >
-                        {service.category || 'Luxury Chauffeur'}
-                    </motion.span>
+            {/* ── Hero — Airport Travel gets the full cinematic hero; all others get the standard header ── */}
+            {service.category === 'Airport Travel' ? (
+                <AirportServiceHero service={service} />
+            ) : (
+                <header
+                    className="pt-36 md:pt-40 pb-8 w-full text-center relative overflow-hidden"
+                    style={{
+                        background: 'radial-gradient(circle at 50% 0%, rgba(215, 183, 94, 0.15) 0%, rgba(215, 183, 94, 0.05) 45%, transparent 100%)'
+                    }}
+                >
+                    <div className="max-w-6xl mx-auto px-4 md:px-8">
+                        {/* Category Label */}
+                        <motion.span
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.5 }}
+                            className="text-xs uppercase tracking-[0.3em] mb-4 md:mb-6 block font-medium"
+                            style={{ color: 'var(--color-primary)' }}
+                        >
+                            {service.category || 'Luxury Chauffeur'}
+                        </motion.span>
 
-                    {/* Main Title */}
-                    <motion.h1
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1, duration: 0.7 }}
-                        className="text-3xl md:text-5xl lg:text-[3.25rem] xl:text-6xl font-serif text-white leading-[1.15] tracking-tight"
-                        style={{
-                            fontFamily: "'Playfair Display', 'Georgia', serif"
-                        }}
-                    >
-                        {service.title}
-                    </motion.h1>
-                </div>
-            </header>
+                        {/* Main Title */}
+                        <motion.h1
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.1, duration: 0.7 }}
+                            className="text-3xl md:text-5xl lg:text-[3.25rem] xl:text-6xl font-bold text-white leading-[1.15] tracking-tight"
+                        >
+                            {service.title}
+                        </motion.h1>
+                    </div>
+                </header>
+            )}
 
             {/* Main Content Section */}
             <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 pb-12 md:pb-20">
@@ -165,8 +333,8 @@ function ServiceWrapper() {
                         transition={{ delay: 0.3 }}
                         className="lg:col-span-2 space-y-8"
                     >
-                        {/* Hero Image Showcase matching BlogWrapper */}
-                        {service.image?.url && (
+                        {/* Hero Image Showcase — hidden for Airport Travel (shown in hero instead) */}
+                        {service.image?.url && service.category !== 'Airport Travel' && (
                             <motion.div
                                 initial={{ opacity: 0, y: 16 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -722,6 +890,9 @@ function ServiceWrapper() {
             {service.faqs && service.faqs.length > 0 && (
                 <InlineFAQSection faqs={service.faqs} />
             )}
+
+            {/* Fleet Section — only for Airport Travel */}
+            {service.category === 'Airport Travel' && <FleetSection />}
 
             {/* Bottom CTA Section */}
             <div

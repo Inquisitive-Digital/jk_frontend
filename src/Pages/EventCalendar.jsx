@@ -78,11 +78,18 @@ const FALLBACK_DATA = [
 function EventCalendar() {
     const [eventsData, setEventsData] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
+    
+    // Auto-select current year (or closest available year)
+    const currentYear = new Date().getFullYear();
+    const availableYears = [2025, 2026, 2027, 2028, 2029, 2030];
+    const defaultYear = availableYears.includes(currentYear) ? currentYear : availableYears[0];
+    const [selectedYear, setSelectedYear] = useState(defaultYear);
 
     useEffect(() => {
         const loadEvents = async () => {
+            setIsLoading(true);
             try {
-                const res = await calendarEventAPI.getAll({ year: 2026 });
+                const res = await calendarEventAPI.getAll({ year: selectedYear });
                 const grouped = res.calendarData || [];
                 // If DB has data, use it; otherwise fall back to hardcoded
                 setEventsData(grouped.length > 0 ? grouped : FALLBACK_DATA);
@@ -93,7 +100,7 @@ function EventCalendar() {
             }
         };
         loadEvents();
-    }, []);
+    }, [selectedYear]);
 
     const containerVars = {
         initial: { opacity: 0 },
@@ -119,9 +126,30 @@ function EventCalendar() {
                     className="max-w-6xl mx-auto text-center"
                 >
                     <h1 className="text-amber-500 text-2xl md:text-3xl font-bold tracking-[0.3em] uppercase mb-3">
-                        Executive Calendar 2026
+                        Executive Calendar {selectedYear}
                     </h1>
                     <div className="h-[1px] w-32 bg-gradient-to-r from-transparent via-amber-500/50 to-transparent mx-auto" />
+                    
+                    {/* Year Selector Dropdown */}
+                    <div className="mt-6 flex items-center justify-center gap-3">
+                        <label htmlFor="year-select" className="text-zinc-400 text-sm font-medium">
+                            Select Year:
+                        </label>
+                        <select
+                            id="year-select"
+                            value={selectedYear}
+                            onChange={(e) => setSelectedYear(parseInt(e.target.value))}
+                            className="bg-[#121212]/90 border border-amber-500/30 rounded-lg px-4 py-2 text-amber-500 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all duration-300 cursor-pointer hover:border-amber-500/60"
+                            style={{ minWidth: '120px' }}
+                        >
+                            {availableYears.map((year) => (
+                                <option key={year} value={year} className="bg-[#0a0a0a] text-amber-500">
+                                    {year}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
                     <p className="text-zinc-400 text-sm mt-4 font-light tracking-wide">
                         January — December • Complete year of curated events
                     </p>

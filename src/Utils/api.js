@@ -247,7 +247,9 @@ export const paymentAPI = {
 
     // Get payment status  
     getPaymentStatus: async (paymentIntentId) => {
-        const response = await api.get(`/api/payments/status/${paymentIntentId}`);
+        const response = await api.get(`/api/payments/status/${paymentIntentId}`, {
+            params: { origin: window.location.origin },
+        });
         return response.data;
     },
 };
