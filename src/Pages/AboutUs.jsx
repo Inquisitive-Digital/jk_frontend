@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -451,63 +451,63 @@ function AboutUs() {
                         </p>
                     </motion.div>
 
-                    <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                        {[
-                            {
-                                icon: UserCheck,
-                                title: 'Professional Chauffeurs You Can Trust',
-                                description: 'Every chauffeur is carefully selected and trained in confidentiality and etiquette. They sign strict privacy agreements and offer attentive service without being intrusive.',
-                            },
-                            {
-                                icon: EyeOff,
-                                title: 'Quiet Spaces for Your Peace of Mind',
-                                description: 'Our fleet includes vehicles with tinted windows and extra soundproofing. Whether on a call, working on the go, or simply resting, enjoy a calm and private space.',
-                            },
-                            {
-                                icon: FileLock,
-                                title: 'Secure from Booking to Drop-Off',
-                                description: 'We protect your information at every step. Special requests, pick-up times, and routes are handled with care by our discreet support team.',
-                            },
-                            {
-                                icon: Shield,
-                                title: 'Extra Security if You Need It',
-                                description: 'For those requiring added protection, we offer close-protection chauffeur teams — blending comfort and security, delivered with the same courtesy you expect.',
-                            },
-                        ].map((item, index) => (
-                            <motion.div
-                                key={index}
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ delay: index * 0.08 }}
-                                className="rounded-xl p-6 transition-all duration-300"
-                                style={{
-                                    backgroundColor: 'rgba(255,255,255,0.03)',
-                                    border: '1px solid rgba(255,255,255,0.06)',
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.borderColor = 'rgba(215,183,94,0.25)';
-                                    e.currentTarget.style.backgroundColor = 'rgba(215,183,94,0.04)';
-                                    e.currentTarget.style.transform = 'translateY(-4px)';
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)';
-                                    e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.03)';
-                                    e.currentTarget.style.transform = 'translateY(0)';
-                                }}
+                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {[
+                        {
+                            icon: UserCheck,
+                            title: 'Professional Chauffeurs You Can Trust',
+                            description: 'Every chauffeur is carefully selected and trained in confidentiality and etiquette. They sign strict privacy agreements and offer attentive service without being intrusive.',
+                        },
+                        {
+                            icon: EyeOff,
+                            title: 'Quiet Spaces for Your Peace of Mind',
+                            description: 'Our fleet includes vehicles with tinted windows and extra soundproofing. Whether on a call, working on the go, or simply resting, enjoy a calm and private space.',
+                        },
+                        {
+                            icon: FileLock,
+                            title: 'Secure from Booking to Drop-Off',
+                            description: 'We protect your information at every step. Special requests, pick-up times, and routes are handled with care by our discreet support team.',
+                        },
+                        {
+                            icon: Shield,
+                            title: 'Extra Security if You Need It',
+                            description: 'For those requiring added protection, we offer close-protection chauffeur teams — blending comfort and security, delivered with the same courtesy you expect.',
+                        },
+                    ].map((item, index) => (
+                        <motion.div
+                            key={index}
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ delay: index * 0.08 }}
+                            className="rounded-xl p-6 transition-all duration-300"
+                            style={{
+                                backgroundColor: 'rgba(255,255,255,0.03)',
+                                border: '1px solid rgba(255,255,255,0.06)',
+                            }}
+                            onMouseEnter={(e) => {
+                                e.currentTarget.style.borderColor = 'rgba(215,183,94,0.25)';
+                                e.currentTarget.style.backgroundColor = 'rgba(215,183,94,0.04)';
+                                e.currentTarget.style.transform = 'translateY(-4px)';
+                            }}
+                            onMouseLeave={(e) => {
+                                e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)';
+                                e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.03)';
+                                e.currentTarget.style.transform = 'translateY(0)';
+                            }}
+                        >
+                            <div
+                                className="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
+                                style={{ backgroundColor: 'rgba(215,183,94,0.1)' }}
                             >
-                                <div
-                                    className="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
-                                    style={{ backgroundColor: 'rgba(215,183,94,0.1)' }}
-                                >
-                                    <item.icon className="w-5 h-5" style={{ color: 'var(--color-primary)' }} />
-                                </div>
-                                <h3 className="text-white font-semibold text-sm mb-2">{item.title}</h3>
-                                <p className="text-white/50 text-sm leading-relaxed">{item.description}</p>
-                            </motion.div>
-                        ))}
-                    </div>
-                </section>
+                                <item.icon className="w-5 h-5" style={{ color: 'var(--color-primary)' }} />
+                            </div>
+                            <h3 className="text-white font-semibold text-sm mb-2">{item.title}</h3>
+                            <p className="text-white/50 text-sm leading-relaxed">{item.description}</p>
+                        </motion.div>
+                    ))}
+                </div>
+            </section>
 
                 {/* Our Services */}
                 <section className="max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-16">
@@ -687,3 +687,4 @@ function AboutUs() {
 }
 
 export default AboutUs;
+
