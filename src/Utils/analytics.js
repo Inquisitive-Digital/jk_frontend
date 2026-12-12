@@ -192,8 +192,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       window.dataLayer.push({ event: eventName, ...payload });
     }
 
-    // Also fire via gtag if available
-    this.safeTrack("gtag", "event", eventName, payload);
+    // NOTE: do not also call gtag/safeTrack here. GTM reads the dataLayer push
+    // above; a second push/gtag call made every event fire twice.
 
     // Meta Pixel event mapping (production only)
     if (this.isProduction()) {
